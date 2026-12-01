@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Biblioteca.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 public class BooksController : Controller
 {
@@ -39,15 +40,18 @@ public class BooksController : Controller
     // GET: BOOKS/Create
     public IActionResult Create()
     {
+        ViewData["GenreID"] = new SelectList(
+            _context.Set<Genre>(), "ID", "Name");
+
         return View();
     }
-
     // POST: BOOKS/Create
     // To protect from overposting attacks, enable the specific properties you want to bind to.
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("ID,Title,Author,Price,GenreID,Genre")] Book book)
+    public async Task<IActionResult> Create(
+      [Bind("ID,Title,Author,Price,GenreID")] Book book)
     {
         if (ModelState.IsValid)
         {
@@ -55,6 +59,10 @@ public class BooksController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+        ViewData["GenreID"] = new SelectList(
+            _context.Set<Genre>(), "ID", "Name", book.GenreID);
+
         return View(book);
     }
 
@@ -67,10 +75,15 @@ public class BooksController : Controller
         }
 
         var book = await _context.Book.FindAsync(id);
+
         if (book == null)
         {
             return NotFound();
         }
+
+        ViewData["GenreID"] = new SelectList(
+            _context.Set<Genre>(), "ID", "Name", book.GenreID);
+
         return View(book);
     }
 
@@ -79,7 +92,7 @@ public class BooksController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("ID,Title,Author,Price,GenreID,Genre")] Book book)
+    public async Task<IActionResult> Edit(int? id, [Bind("ID,Title,Author,Price,GenreID")] Book book)
     {
         if (id != book.ID)
         {
@@ -106,6 +119,9 @@ public class BooksController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
+        ViewData["GenreID"] = new SelectList(
+    _context.Set<Genre>(), "ID", "Name", book.GenreID);
+
         return View(book);
     }
 
