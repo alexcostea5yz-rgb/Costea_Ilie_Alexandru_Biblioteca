@@ -12,32 +12,74 @@
     </a>
 </p>
 
-<form asp-action="Index" method="get" class="mb-3">
+<form asp-action="Index" method="get" class="mb-4">
 
-    <input type="hidden" name="sortOrder"
+    <input type="hidden"
+           name="sortOrder"
            value="@ViewData["CurrentSort"]" />
 
-    Caută după titlu:
+    <div class="row g-3 align-items-end">
 
-    <input type="text"
-           name="searchString"
-           value="@ViewData["CurrentFilter"]" />
+        <div class="col-md-4">
+            <label class="form-label">
+                Caută după titlu
+            </label>
 
-    <button type="submit" class="btn btn-primary btn-sm">
-        Caută
-    </button>
+            <input type="text"
+                   name="searchString"
+                   value="@ViewData["CurrentFilter"]"
+                   class="form-control"
+                   placeholder="Titlul cărții" />
+        </div>
 
-    <a asp-action="Index">Toată lista</a>
+        <div class="col-md-2">
+            <label class="form-label">An minim</label>
+
+            <input type="number"
+                   name="minYear"
+                   value="@ViewData["MinYear"]"
+                   class="form-control"
+                   placeholder="1900" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">An maxim</label>
+
+            <input type="number"
+                   name="maxYear"
+                   value="@ViewData["MaxYear"]"
+                   class="form-control"
+                   placeholder="2000" />
+        </div>
+
+        <div class="col-md-4">
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Filtrează
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Resetează
+            </a>
+
+        </div>
+
+    </div>
 
 </form>
 
 <table class="table table-striped">
     <thead>
         <tr>
+
             <th>
                 <a asp-action="Index"
                    asp-route-sortOrder="@ViewData["TitleSortParm"]"
-                   asp-route-currentFilter="@ViewData["CurrentFilter"]">
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   asp-route-minYear="@ViewData["MinYear"]"
+                   asp-route-maxYear="@ViewData["MaxYear"]">
                     Titlu
                 </a>
             </th>
@@ -45,7 +87,9 @@
             <th>
                 <a asp-action="Index"
                    asp-route-sortOrder="@ViewData["AuthorSortParm"]"
-                   asp-route-currentFilter="@ViewData["CurrentFilter"]">
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   asp-route-minYear="@ViewData["MinYear"]"
+                   asp-route-maxYear="@ViewData["MaxYear"]">
                     Autor
                 </a>
             </th>
@@ -55,20 +99,25 @@
             <th>
                 <a asp-action="Index"
                    asp-route-sortOrder="@ViewData["PriceSortParm"]"
-                   asp-route-currentFilter="@ViewData["CurrentFilter"]">
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   asp-route-minYear="@ViewData["MinYear"]"
+                   asp-route-maxYear="@ViewData["MaxYear"]">
                     Preț
                 </a>
             </th>
 
             <th>Comenzi</th>
             <th>Acțiuni</th>
+
         </tr>
     </thead>
 
     <tbody>
+
         @foreach (var item in Model)
         {
             <tr>
+
                 <td>@item.Title</td>
                 <td>@item.Author</td>
                 <td>@item.Genre</td>
@@ -85,8 +134,10 @@
                     <a asp-action="Delete"
                        asp-route-id="@item.ID">Delete</a>
                 </td>
+
             </tr>
         }
+
     </tbody>
 </table>
 
@@ -104,6 +155,8 @@
        asp-route-sortOrder="@ViewData["CurrentSort"]"
        asp-route-pageNumber="@(Model.PageIndex - 1)"
        asp-route-currentFilter="@ViewData["CurrentFilter"]"
+       asp-route-minYear="@ViewData["MinYear"]"
+       asp-route-maxYear="@ViewData["MaxYear"]"
        class="btn btn-outline-primary @prevDisabled">
         Înapoi
     </a>
@@ -112,6 +165,8 @@
        asp-route-sortOrder="@ViewData["CurrentSort"]"
        asp-route-pageNumber="@(Model.PageIndex + 1)"
        asp-route-currentFilter="@ViewData["CurrentFilter"]"
+       asp-route-minYear="@ViewData["MinYear"]"
+       asp-route-maxYear="@ViewData["MaxYear"]"
        class="btn btn-outline-primary @nextDisabled">
         Înainte
     </a>
@@ -122,5 +177,7 @@
 }
 else
 {
-    <p>Nu au fost găsite cărți.</p>
+    <div class="alert alert-info">
+        Nu au fost găsite cărți pentru criteriile selectate.
+    </div>
 }
