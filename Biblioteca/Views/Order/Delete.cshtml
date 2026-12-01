@@ -1,0 +1,41 @@
+@model Biblioteca.Models.Order
+
+@{
+    ViewData["Title"] = "Șterge comandă";
+}
+
+<h1>Șterge comandă</h1>
+
+<h4>Sigur dorești să ștergi această comandă?</h4>
+
+<hr />
+
+<dl class="row">
+
+    <dt class="col-sm-2">Cititor</dt>
+    <dd class="col-sm-10">@Model.Customer.Name</dd>
+
+    <dt class="col-sm-2">Carte</dt>
+    <dd class="col-sm-10">@Model.Book.Title</dd>
+
+    <dt class="col-sm-2">Data comenzii</dt>
+    <dd class="col-sm-10">
+        @Model.OrderDate.ToString("yyyy-MM-dd")
+    </dd>
+
+</dl>
+
+<form asp-action="Delete"
+      asp-route-id="@Model.OrderID">
+
+    <input type="hidden" asp-for="OrderID" />
+
+    <button type="submit" class="btn btn-danger">
+        Șterge
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Anulează
+    </a>
+
+</form>

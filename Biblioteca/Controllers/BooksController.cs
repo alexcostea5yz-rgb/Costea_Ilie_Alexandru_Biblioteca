@@ -225,6 +225,20 @@ public class BooksController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+
+    private void PopulateLists(
+        int? authorID = null,
+        int? genreID = null)
+    {
+        ViewData["AuthorID"] = new SelectList(
+            _context.Author.OrderBy(a => a.LastName),
+            "ID", "FullName", authorID);
+
+        ViewData["GenreID"] = new SelectList(
+            _context.Genre.OrderBy(g => g.Name),
+            "ID", "Name", genreID);
+    }
+
     private bool BookExists(int? id)
     {
         return _context.Book.Any(e => e.ID == id);

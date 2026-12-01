@@ -1,0 +1,75 @@
+@model Biblioteca.Models.Order
+
+@{
+    ViewData["Title"] = "Editează comandă";
+}
+
+<h1>Editează comandă</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Edit"
+              asp-route-id="@Model.OrderID">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <input type="hidden" asp-for="OrderID" />
+
+            <div class="mb-3">
+                <label asp-for="CustomerID">Cititor</label>
+
+                <select asp-for="CustomerID"
+                        asp-items="ViewBag.CustomerID"
+                        class="form-control">
+                    <option value="">Selectează cititorul</option>
+                </select>
+
+                <span asp-validation-for="CustomerID"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BookID">Carte</label>
+
+                <select asp-for="BookID"
+                        asp-items="ViewBag.BookID"
+                        class="form-control">
+                    <option value="">Selectează cartea</option>
+                </select>
+
+                <span asp-validation-for="BookID"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="OrderDate">Data comenzii</label>
+
+                <input asp-for="OrderDate"
+                       type="date"
+                       asp-format="{0:yyyy-MM-dd}"
+                       class="form-control" />
+
+                <span asp-validation-for="OrderDate"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Salvează
+            </button>
+
+        </form>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index">Înapoi la comenzi</a>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
