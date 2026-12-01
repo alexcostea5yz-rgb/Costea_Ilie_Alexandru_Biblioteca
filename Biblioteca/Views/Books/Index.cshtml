@@ -1,4 +1,4 @@
-@model IEnumerable<BookRow>
+@model IEnumerable<Biblioteca.Models.BookListItem>
 
 @{
     ViewData["Title"] = "Catalog";
@@ -6,21 +6,80 @@
 
 <h1>Catalog</h1>
 
-<table class="table">
+<p>
+    <a asp-action="Create" class="btn btn-success">
+        Carte nouă
+    </a>
+</p>
+
+<form asp-action="Index" method="get" class="mb-3">
+
+    <input type="hidden" name="sortOrder"
+           value="@ViewData["CurrentSort"]" />
+
+    Caută după titlu:
+
+    <input type="text"
+           name="searchString"
+           value="@ViewData["CurrentFilter"]" />
+
+    <button type="submit" class="btn btn-primary btn-sm">
+        Caută
+    </button>
+
+    <a asp-action="Index">Toată lista</a>
+
+</form>
+
+<table class="table table-striped">
     <thead>
         <tr>
-            <th>Titlu</th>
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortOrder="@ViewData["TitleSortParm"]"
+                   asp-route-searchString="@ViewData["CurrentFilter"]">
+                    Titlu
+                </a>
+            </th>
+
             <th>Autor</th>
+
+            <th>Gen</th>
+
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortOrder="@ViewData["PriceSortParm"]"
+                   asp-route-searchString="@ViewData["CurrentFilter"]">
+                    Preț
+                </a>
+            </th>
+
             <th>Comenzi</th>
+
+            <th>Acțiuni</th>
         </tr>
     </thead>
+
     <tbody>
         @foreach (var item in Model)
         {
             <tr>
                 <td>@item.Title</td>
                 <td>@item.Author</td>
+                <td>@item.Genre</td>
+                <td>@item.Price.ToString("0.00")</td>
                 <td>@item.Orders</td>
+
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@item.ID">Edit</a> |
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.ID">Details</a> |
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.ID">Delete</a>
+                </td>
             </tr>
         }
     </tbody>
