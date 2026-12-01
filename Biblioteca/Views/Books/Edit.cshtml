@@ -1,16 +1,14 @@
 @model Biblioteca.Models.BookEditViewModel
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Editează carte";
 }
 
-<h1>Edit</h1>
-
-<h4>Book</h4>
+<h1>Editează carte</h1>
 <hr />
 
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-6">
         <form asp-action="Edit" asp-route-id="@Model.ID">
 
             <div asp-validation-summary="ModelOnly"
@@ -18,45 +16,47 @@
 
             <input type="hidden" asp-for="ID" />
 
-            <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
+            <div class="form-group mb-3">
+                <label asp-for="Title">Titlu</label>
                 <input asp-for="Title" class="form-control" />
                 <span asp-validation-for="Title"
                       class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Price" class="control-label"></label>
+            <div class="form-group mb-3">
+                <label asp-for="Price">Preț</label>
                 <input asp-for="Price" class="form-control" />
                 <span asp-validation-for="Price"
                       class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="AuthorID" class="control-label"></label>
-                <input asp-for="AuthorID" class="form-control" />
-                <span asp-validation-for="AuthorID"
-                      class="text-danger"></span>
+            <div class="form-group mb-3">
+                <label asp-for="AuthorID">Autor</label>
+                <select asp-for="AuthorID"
+                        class="form-control"
+                        asp-items="ViewBag.AuthorID">
+                    <option value="">Selectează autorul</option>
+                </select>
             </div>
 
-            <div class="form-group">
-                <label asp-for="GenreID" class="control-label"></label>
-                <input asp-for="GenreID" class="form-control" />
-                <span asp-validation-for="GenreID"
-                      class="text-danger"></span>
+            <div class="form-group mb-3">
+                <label asp-for="GenreID">Gen</label>
+                <select asp-for="GenreID"
+                        class="form-control"
+                        asp-items="ViewBag.GenreID">
+                    <option value="">Selectează genul</option>
+                </select>
             </div>
 
-            <div class="form-group mt-3">
-                <input type="submit" value="Save"
-                       class="btn btn-primary" />
-            </div>
-
+            <button type="submit" class="btn btn-primary">
+                Salvează
+            </button>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
+<div class="mt-3">
+    <a asp-action="Index">Înapoi la catalog</a>
 </div>
 
 @section Scripts {

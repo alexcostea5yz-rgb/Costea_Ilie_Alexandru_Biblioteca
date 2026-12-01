@@ -1,5 +1,6 @@
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Biblioteca.Models;
 using System.Diagnostics;
@@ -17,7 +18,6 @@ public class BooksController : Controller
         _logger = logger;
     }
 
-    // GET: BOOKS - Varianta D
     public async Task<IActionResult> Index()
     {
         var sw = Stopwatch.StartNew();
@@ -36,7 +36,6 @@ public class BooksController : Controller
         return View(rows);
     }
 
-    // GET: BOOKS/Details/5
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -51,17 +50,30 @@ public class BooksController : Controller
         return View(book);
     }
 
-    // GET: BOOKS/Create
+    private void PopulateLists(
+        int? authorID = null,
+        int? genreID = null)
+    {
+        ViewData["AuthorID"] = new SelectList(
+            _context.Author.OrderBy(a => a.LastName),
+            "ID", "FullName", authorID);
+
+        ViewData["GenreID"] = new SelectList(
+            _context.Genre.OrderBy(g => g.Name),
+            "ID", "Name", genreID);
+    }
+
     public IActionResult Create()
     {
+        PopulateLists();
         return View();
     }
 
-    // POST: BOOKS/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
-        [Bind("ID,Title,Year,Price,Description,AuthorID,GenreID")] Book book)
+        [Bind("ID,Title,Year,Price,Description,AuthorID,GenreID")]
+        Book book)
     {
         if (ModelState.IsValid)
         {
@@ -71,10 +83,10 @@ public class BooksController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        PopulateLists(book.AuthorID, book.GenreID);
         return View(book);
     }
 
-    // GET: BOOKS/Edit/5
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -94,10 +106,11 @@ public class BooksController : Controller
             GenreID = book.GenreID
         };
 
+        PopulateLists(vm.AuthorID, vm.GenreID);
+
         return View(vm);
     }
 
-    // POST: BOOKS/Edit/5 - Protectie ViewModel
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
@@ -107,7 +120,10 @@ public class BooksController : Controller
             return NotFound();
 
         if (!ModelState.IsValid)
+        {
+            PopulateLists(vm.AuthorID, vm.GenreID);
             return View(vm);
+        }
 
         var book = await _context.Book.FindAsync(id);
 
@@ -124,7 +140,6 @@ public class BooksController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET: BOOKS/Delete/5
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -139,7 +154,6 @@ public class BooksController : Controller
         return View(book);
     }
 
-    // POST: BOOKS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
