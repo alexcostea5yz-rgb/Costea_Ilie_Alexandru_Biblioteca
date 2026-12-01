@@ -1,6 +1,19 @@
 using Microsoft.EntityFrameworkCore;
+using Biblioteca.Models;
 
-public class BibliotecaContext(DbContextOptions<BibliotecaContext> options) : DbContext(options)
+namespace Biblioteca.Models;
+
+public class BibliotecaContext : DbContext
 {
-    public DbSet<Biblioteca.Models.Book> Book { get; set; } = default!;
+    public BibliotecaContext(DbContextOptions<BibliotecaContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<Book> Book { get; set; } = default!;
+    public DbSet<Author> Author { get; set; } = default!;
+    public DbSet<Genre> Genre { get; set; } = default!;
+    public DbSet<Publisher> Publisher { get; set; } = default!;
+    public DbSet<Customer> Customer { get; set; } = default!;
+    public DbSet<Order> Order { get; set; } = default!;
 }

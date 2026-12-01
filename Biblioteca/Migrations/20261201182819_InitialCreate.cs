@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore.Migrations;
-
+using Biblioteca.Models;
 #nullable disable
 
 namespace Biblioteca.Migrations

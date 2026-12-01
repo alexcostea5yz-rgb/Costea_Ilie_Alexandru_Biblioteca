@@ -1,4 +1,4 @@
-@model Biblioteca.Models.Book
+@model global::Biblioteca.Models.Book
 
 @{
     ViewData["Title"] = "Create";
@@ -20,9 +20,9 @@
             </div>
 
             <div class="form-group">
-                <label asp-for="Author" class="control-label"></label>
-                <input asp-for="Author" class="form-control" />
-                <span asp-validation-for="Author" class="text-danger"></span>
+                <label asp-for="Year" class="control-label"></label>
+                <input asp-for="Year" class="form-control" />
+                <span asp-validation-for="Year" class="text-danger"></span>
             </div>
 
             <div class="form-group">
@@ -32,12 +32,45 @@
             </div>
 
             <div class="form-group">
-                <label asp-for="GenreID" class="control-label">Gen literar</label>
-                <select asp-for="GenreID" class="form-control"
-                        asp-items="ViewBag.GenreID">
-                    <option value="">-- Selectează genul --</option>
-                </select>
+                <label asp-for="Description" class="control-label"></label>
+                <input asp-for="Description" class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="AuthorID" class="control-label"></label>
+                <input asp-for="AuthorID" class="form-control" />
+                <span asp-validation-for="AuthorID" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Author" class="control-label"></label>
+                <input asp-for="Author" class="form-control" />
+                <span asp-validation-for="Author" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="GenreID" class="control-label"></label>
+                <input asp-for="GenreID" class="form-control" />
                 <span asp-validation-for="GenreID" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Genre" class="control-label"></label>
+                <input asp-for="Genre" class="form-control" />
+                <span asp-validation-for="Genre" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Orders" class="control-label"></label>
+                <input asp-for="Orders" class="form-control" />
+                <span asp-validation-for="Orders" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Publishers" class="control-label"></label>
+                <input asp-for="Publishers" class="form-control" />
+                <span asp-validation-for="Publishers" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <input type="submit" value="Create" class="btn btn-primary" />
