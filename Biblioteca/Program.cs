@@ -1,5 +1,9 @@
+using Microsoft.EntityFrameworkCore;
 // Laboratorul 1 - Proiectul initial Biblioteca
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("BibliotecaContext") ?? throw new InvalidOperationException("Connection string 'BibliotecaContext' not found.");
+
+builder.Services.AddDbContext<BibliotecaContext>(options => options.UseSqlServer(connectionString));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
