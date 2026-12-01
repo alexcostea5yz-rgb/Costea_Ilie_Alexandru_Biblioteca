@@ -42,7 +42,13 @@
                 </a>
             </th>
 
-            <th>Autor</th>
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortOrder="@ViewData["AuthorSortParm"]"
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]">
+                    Autor
+                </a>
+            </th>
 
             <th>Gen</th>
 
@@ -55,7 +61,6 @@
             </th>
 
             <th>Comenzi</th>
-
             <th>Acțiuni</th>
         </tr>
     </thead>
