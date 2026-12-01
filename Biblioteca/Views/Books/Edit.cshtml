@@ -1,4 +1,4 @@
-@model global::Biblioteca.Models.Book
+@model Biblioteca.Models.BookEditViewModel
 
 @{
     ViewData["Title"] = "Edit";
@@ -8,64 +8,49 @@
 
 <h4>Book</h4>
 <hr />
+
 <div class="row">
     <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <form asp-action="Edit" asp-route-id="@Model.ID">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
             <input type="hidden" asp-for="ID" />
+
             <div class="form-group">
                 <label asp-for="Title" class="control-label"></label>
                 <input asp-for="Title" class="form-control" />
-                <span asp-validation-for="Title" class="text-danger"></span>
+                <span asp-validation-for="Title"
+                      class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Year" class="control-label"></label>
-                <input asp-for="Year" class="form-control" />
-                <span asp-validation-for="Year" class="text-danger"></span>
-            </div>
+
             <div class="form-group">
                 <label asp-for="Price" class="control-label"></label>
                 <input asp-for="Price" class="form-control" />
-                <span asp-validation-for="Price" class="text-danger"></span>
+                <span asp-validation-for="Price"
+                      class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
+
             <div class="form-group">
                 <label asp-for="AuthorID" class="control-label"></label>
                 <input asp-for="AuthorID" class="form-control" />
-                <span asp-validation-for="AuthorID" class="text-danger"></span>
+                <span asp-validation-for="AuthorID"
+                      class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Author" class="control-label"></label>
-                <input asp-for="Author" class="form-control" />
-                <span asp-validation-for="Author" class="text-danger"></span>
-            </div>
+
             <div class="form-group">
                 <label asp-for="GenreID" class="control-label"></label>
                 <input asp-for="GenreID" class="form-control" />
-                <span asp-validation-for="GenreID" class="text-danger"></span>
+                <span asp-validation-for="GenreID"
+                      class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Genre" class="control-label"></label>
-                <input asp-for="Genre" class="form-control" />
-                <span asp-validation-for="Genre" class="text-danger"></span>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Save"
+                       class="btn btn-primary" />
             </div>
-            <div class="form-group">
-                <label asp-for="Orders" class="control-label"></label>
-                <input asp-for="Orders" class="form-control" />
-                <span asp-validation-for="Orders" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Publishers" class="control-label"></label>
-                <input asp-for="Publishers" class="form-control" />
-                <span asp-validation-for="Publishers" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
+
         </form>
     </div>
 </div>
@@ -75,5 +60,7 @@
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

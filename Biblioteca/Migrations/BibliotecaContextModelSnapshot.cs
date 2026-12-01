@@ -60,6 +60,9 @@ namespace Biblioteca.Migrations
                     b.Property<int?>("GenreID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("bit");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
