@@ -1,3 +1,4 @@
+// Laboratorul 1 - Proiectul initial Biblioteca
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
