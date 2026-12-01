@@ -90,6 +90,7 @@ public class BooksController : Controller
                 rows, pageNumber ?? 1, pageSize));
     }
 
+
     // GET: Books/Details/5
     public async Task<IActionResult> Details(int? id)
     {
@@ -97,6 +98,11 @@ public class BooksController : Controller
             return NotFound();
 
         var book = await _context.Book
+            .Include(b => b.Author)
+            .Include(b => b.Genre)
+            .Include(b => b.Orders)
+                .ThenInclude(o => o.Customer)
+            .AsNoTracking()
             .FirstOrDefaultAsync(m => m.ID == id);
 
         if (book == null)
@@ -105,18 +111,6 @@ public class BooksController : Controller
         return View(book);
     }
 
-    private void PopulateLists(
-        int? authorID = null,
-        int? genreID = null)
-    {
-        ViewData["AuthorID"] = new SelectList(
-            _context.Author.OrderBy(a => a.LastName),
-            "ID", "FullName", authorID);
-
-        ViewData["GenreID"] = new SelectList(
-            _context.Genre.OrderBy(g => g.Name),
-            "ID", "Name", genreID);
-    }
 
     // GET: Books/Create
     public IActionResult Create()
