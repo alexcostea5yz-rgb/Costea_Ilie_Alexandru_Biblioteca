@@ -5,6 +5,7 @@ using Biblioteca.Api;
 using Scalar.AspNetCore;
 using Microsoft.Extensions.AI;
 using OllamaSharp;
+using Microsoft.Extensions.ML;
 
 // Laboratorul 1 - Proiectul initial Biblioteca
 var builder = WebApplication.CreateBuilder(args);
@@ -28,6 +29,14 @@ IChatClient chat = new OllamaApiClient(
     "llama3.2");
 
 builder.Services.AddChatClient(chat);
+
+// Laboratorul 4 - Sistem de recomandari ML.NET
+builder.Services
+    .AddPredictionEnginePool<BookRating, BookRatingPrediction>()
+    .FromFile(
+        modelName: "BookRecommender",
+        filePath: "MLModels/BookRecommender.zip",
+        watchForChanges: true);
 
 var app = builder.Build();
 
@@ -55,11 +64,11 @@ app.MapPost("/api/v2/books/{id:int}/pitch",
         List<ChatMessage> messages =
         [
             new(ChatRole.System,
-            "Ești bibliotecar. Răspunde în română, în cel mult 2 propoziții."),
+                "Ești bibliotecar. Răspunde în română, în cel mult 2 propoziții."),
 
-      new(ChatRole.User,
-    $"Recomandă „{b.Title}” de {b.Author?.FullName} " +
-    $"({b.Genre?.Name}). Descriere: {b.Description}")
+            new(ChatRole.User,
+                $"Recomandă „{b.Title}” de {b.Author?.FullName} " +
+                $"({b.Genre?.Name}). Descriere: {b.Description}")
         ];
 
         ChatResponse r = await ai.GetResponseAsync(messages);
