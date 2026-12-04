@@ -34,4 +34,10 @@
     <PackageReference Include="Scalar.AspNetCore" Version="3.4.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="MLModels\GenreClassifier.zip">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

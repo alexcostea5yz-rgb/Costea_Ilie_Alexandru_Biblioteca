@@ -1,9 +1,9 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Biblioteca.Models;
 using System.Diagnostics;
+using Microsoft.Extensions.ML;
 
 public class BooksController : Controller
 {
@@ -185,6 +185,32 @@ public class BooksController : Controller
 
         PopulateLists(book.AuthorID, book.GenreID);
         return View(book);
+    }
+
+    // Laboratorul 5 - Sugerarea automata a genului
+    public record SuggestGenreRequest(string Description);
+
+    [HttpPost]
+    public IActionResult SuggestGenre(
+        [FromBody] SuggestGenreRequest req,
+        [FromServices]
+        PredictionEnginePool<BookText, GenrePrediction> pool)
+    {
+        if (string.IsNullOrWhiteSpace(req.Description))
+            return BadRequest("Descrierea este goală.");
+
+        var p = pool.Predict(
+            "GenreClassifier",
+            new BookText
+            {
+                Description = req.Description
+            });
+
+        return Json(new
+        {
+            genre = p.Genre,
+            confidence = p.Score.Max()
+        });
     }
 
     // GET: Books/Edit/5

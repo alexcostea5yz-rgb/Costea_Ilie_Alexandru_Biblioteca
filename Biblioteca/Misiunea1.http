@@ -80,3 +80,18 @@ GET {{host}}/api/v2/ask?q=Ce%20cărți%20de%20Liviu%20Rebreanu%20aveți%20în%20
 
 ### Misiunea 3 - Experimentul 4 - Timpul de raspuns
 POST {{host}}/api/v2/books/3/pitch
+
+### Laboratorul 5 - Recomandari pentru cititorul 5
+GET {{host}}/api/v2/readers/5/recommendations
+
+### Laboratorul 5 - Doar 3 recomandari
+GET {{host}}/api/v2/readers/5/recommendations?top=3
+
+### Laboratorul 5 - Cold Start R1
+GET {{host}}/api/v2/readers/999/recommendations
+
+### Laboratorul 5 - Cold Start R2
+GET {{host}}/api/v2/readers/999/recommendations?top=3
+
+### Laboratorul 5 - Cold Start R3
+GET {{host}}/api/v2/readers/999/recommendations?top=3

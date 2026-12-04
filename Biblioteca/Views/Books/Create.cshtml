@@ -39,6 +39,15 @@
                 <label asp-for="Description">Descriere</label>
                 <textarea asp-for="Description"
                           class="form-control"></textarea>
+
+                <button type="button"
+                        id="suggest"
+                        class="btn btn-outline-secondary btn-sm mt-1">
+                    Sugerează genul
+                </button>
+
+                <span id="suggestion"
+                      class="ms-2 text-muted"></span>
             </div>
 
             <div class="form-group mb-3">
@@ -74,4 +83,53 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+        document.getElementById("suggest")
+            .addEventListener("click", async () => {
+
+                const description =
+                    document.getElementById("Description").value;
+
+                const suggestion =
+                    document.getElementById("suggestion");
+
+                if (!description.trim()) {
+                    suggestion.textContent =
+                        "Scrieți o descriere.";
+                    return;
+                }
+
+                suggestion.textContent = "Se analizează...";
+
+                try {
+                    const response = await fetch(
+                        '@Url.Action("SuggestGenre", "Books")',
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({ description })
+                        });
+
+                    if (!response.ok) {
+                        suggestion.textContent =
+                            "Nu s-a putut sugera genul.";
+                        return;
+                    }
+
+                    const result = await response.json();
+
+                    suggestion.textContent =
+                        result.genre + " (" +
+                        Math.round(result.confidence * 100) +
+                        "% încredere)";
+
+                } catch (error) {
+                    suggestion.textContent =
+                        "Eroare la comunicarea cu serverul.";
+                }
+            });
+    </script>
 }

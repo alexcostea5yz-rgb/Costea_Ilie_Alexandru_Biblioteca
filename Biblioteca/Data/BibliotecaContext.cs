@@ -16,4 +16,7 @@ public class BibliotecaContext : DbContext
     public DbSet<Publisher> Publisher { get; set; } = default!;
     public DbSet<Customer> Customer { get; set; } = default!;
     public DbSet<Order> Order { get; set; } = default!;
+
+    // Laboratorul 5 - Evaluarile cititorilor
+    public DbSet<Rating> Rating { get; set; } = default!;
 }
