@@ -1,43 +1,50 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <None Remove="MLModels\BookRecommender.zip" />
-  </ItemGroup>
+	<ItemGroup>
+		<None Remove="MLModels\BookRecommender.zip" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <Content Include="MLModels\BookRecommender.zip">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
+	<ItemGroup>
+		<Content Include="MLModels\BookRecommender.zip">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.15">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.Extensions.AI" Version="11.0.1" />
-    <PackageReference Include="Microsoft.Extensions.ML" Version="6.0.0" />
-    <PackageReference Include="Microsoft.ML.Recommender" Version="0.24.0" />
-    <PackageReference Include="OllamaSharp" Version="5.5.2" />
-    <PackageReference Include="Scalar.AspNetCore" Version="3.4.1" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Grpc.AspNetCore" Version="2.85.0" />
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.15">
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.Extensions.AI" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.ML" Version="6.0.0" />
+		<PackageReference Include="Microsoft.ML.Recommender" Version="0.24.0" />
+		<PackageReference Include="OllamaSharp" Version="5.5.2" />
+		<PackageReference Include="Scalar.AspNetCore" Version="3.4.1" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <None Update="MLModels\GenreClassifier.zip">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
+	<ItemGroup>
+		<None Update="MLModels\GenreClassifier.zip">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+
+	<!-- Laboratorul 6 - Contractul gRPC -->
+	<ItemGroup>
+		<Protobuf Include="Protos\recommender.proto"
+				  GrpcServices="Server" />
+	</ItemGroup>
 
 </Project>

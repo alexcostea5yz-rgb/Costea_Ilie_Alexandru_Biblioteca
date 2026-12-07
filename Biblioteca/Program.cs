@@ -50,6 +50,10 @@ builder.Services
         filePath: "MLModels/GenreClassifier.zip",
         watchForChanges: true);
 
+// Laboratorul 6 - Inregistrarea serviciilor gRPC
+builder.Services.AddGrpc();
+builder.Services.AddScoped<RecommendationService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -58,72 +62,31 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+// Laboratorul 6 - Endpoint gRPC
+app.MapGrpcService<RecommenderGrpcService>();
+
 // Laboratorul 3 - Minimal API
 app.MapLibraryApi();
 
-// Laboratorul 5 - Recomandari API si Cold Start
+// Laboratorul 5 si 6 - Recomandari REST si Cold Start
+// Logica de recomandare este comuna pentru REST si gRPC
 app.MapGet("/api/v2/readers/{id:int}/recommendations",
-    async (int id, int? top, BibliotecaContext db,
-        PredictionEnginePool<BookRating, BookRatingPrediction> pool) =>
+    async (int id, int? top,
+        RecommendationService service,
+        CancellationToken ct) =>
     {
         var n = Math.Clamp(top ?? 5, 1, 20);
 
-        var rated = await db.Rating
-            .Where(r => r.ReaderId == id)
-            .Select(r => r.BookID)
-            .ToListAsync();
+        var recs = await service.RecommendAsync(
+            id, n, ct);
 
-        var candidates = await db.Book.AsNoTracking()
-            .Where(b => !rated.Contains(b.ID))
-            .Select(b => new { b.ID, b.Title })
-            .ToListAsync();
-
-        var recs = new List<RecommendationDto>();
-
-        if (rated.Count > 0)
-        {
-            recs = candidates
-                .Select(b => new RecommendationDto(
-                    b.ID,
-                    b.Title,
-                    pool.Predict("BookRecommender",
-                        new BookRating
-                        {
-                            UserId = id,
-                            BookId = b.ID
-                        }).Score,
-                    false))
-                .Where(r => !float.IsNaN(r.Score))
-                .OrderByDescending(r => r.Score)
-                .Take(n)
-                .ToList();
-        }
-
-        if (recs.Count == 0)
-        {
-            // R3 - Media notelor cu minimum 100 de evaluari
-            const int minRatings = 100;
-
-            recs = await db.Rating
-                .Where(r => !rated.Contains(r.BookID))
-                .GroupBy(r => new
-                {
-                    r.BookID,
-                    r.Book.Title
-                })
-                .Where(g => g.Count() >= minRatings)
-                .OrderByDescending(g => g.Average(r => r.Stars))
-                .ThenBy(g => g.Key.BookID)
-                .Take(n)
-                .Select(g => new RecommendationDto(
-                    g.Key.BookID,
-                    g.Key.Title,
-                    (float)g.Average(r => r.Stars),
-                    true))
-                .ToListAsync();
-        }
-
-        return TypedResults.Ok(recs);
+        return TypedResults.Ok(
+            recs.Select(r => new RecommendationDto(
+                r.BookId,
+                r.Title,
+                r.Score,
+                r.Fallback))
+            .ToList());
     })
 .WithTags("Recomandări");
 
