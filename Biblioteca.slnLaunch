@@ -1,0 +1,16 @@
+[
+  {
+    "Name": "Biblioteca + Agent",
+    "Projects": [
+      {
+        "Path": "Biblioteca\\Biblioteca.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      },
+      {
+        "Path": "Biblioteca.Agent\\Biblioteca.Agent.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

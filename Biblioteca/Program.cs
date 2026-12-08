@@ -7,6 +7,10 @@ using Microsoft.Extensions.AI;
 using OllamaSharp;
 using Microsoft.Extensions.ML;
 using Biblioteca.Services;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Unicode;
+using ModelContextProtocol;
 
 // Laboratorul 1 - Proiectul initial Biblioteca
 var builder = WebApplication.CreateBuilder(args);
@@ -54,7 +58,17 @@ builder.Services
 builder.Services.AddGrpc();
 builder.Services.AddScoped<RecommendationService>();
 
+// Laboratorul 7 - Instrumentele MCP ale bibliotecii
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly(serializerOptions: new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
+    {
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+    });
+
 var app = builder.Build();
+
+app.MapMcp("/mcp");
 
 if (app.Environment.IsDevelopment())
 {

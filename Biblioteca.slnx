@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Biblioteca.Agent/Biblioteca.Agent.csproj" />
   <Project Path="Biblioteca.Client/Biblioteca.Client.csproj" Id="28e6a324-5a23-41e9-bc73-69fbc1e31a71" />
   <Project Path="Biblioteca.ML.Genre/Biblioteca.ML.Genre.csproj" Id="66fd5a66-8832-4490-ba3e-fc3e687bd900" />
   <Project Path="Biblioteca.ML.Training/Biblioteca.ML.Training.csproj" Id="793d8347-59dc-42f1-91bc-bb1c4b7c4817" />
