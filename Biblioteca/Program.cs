@@ -7,10 +7,12 @@ using Microsoft.Extensions.AI;
 using OllamaSharp;
 using Microsoft.Extensions.ML;
 using Biblioteca.Services;
+using Biblioteca.Rag;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 using ModelContextProtocol;
+using OllamaSharp.Models.Exceptions;
 
 // Laboratorul 1 - Proiectul initial Biblioteca
 var builder = WebApplication.CreateBuilder(args);
@@ -65,6 +67,12 @@ builder.Services.AddMcpServer()
     {
         Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
     });
+
+// Laboratorul 8 - Indexul vectorial al regulamentului și catalogului
+var embeddingModel = builder.Configuration["Rag:EmbeddingModel"] ?? "embeddinggemma";
+builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(_ =>
+    new OllamaApiClient(new Uri("http://localhost:11434"), embeddingModel));
+builder.Services.AddSingleton<DocumentIndex>();
 
 var app = builder.Build();
 
@@ -148,6 +156,17 @@ using (var scope = app.Services.CreateScope())
 
     db.Database.Migrate();
     LibrarySeed.Seed(db);
+
+    var index = app.Services.GetRequiredService<DocumentIndex>();
+    var regulationPath = Path.Combine(app.Environment.ContentRootPath, "Docs", "regulament.md");
+    try
+    {
+        await index.BuildAsync(db, regulationPath);
+    }
+    catch (Exception ex) when (ex is HttpRequestException or OllamaException or TaskCanceledException)
+    {
+        app.Logger.LogWarning(ex, "RAG nu a putut porni. Verifică Ollama și modelul {Model}.", embeddingModel);
+    }
 }
 
 // Configure the HTTP request pipeline.

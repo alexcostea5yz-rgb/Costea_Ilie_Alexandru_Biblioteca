@@ -12,5 +12,14 @@
         "Action": "Start"
       }
     ]
+  },
+  {
+    "Name": "Biblioteca.Embeddings",
+    "Projects": [
+      {
+        "Path": "Biblioteca.Embeddings\\Biblioteca.Embeddings.csproj",
+        "Action": "Start"
+      }
+    ]
   }
 ]
