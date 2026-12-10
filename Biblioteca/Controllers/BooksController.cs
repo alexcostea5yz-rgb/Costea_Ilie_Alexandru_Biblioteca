@@ -2,19 +2,24 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Biblioteca.Models;
+using Biblioteca.Rag;
 using System.Diagnostics;
 using Microsoft.Extensions.ML;
+using OllamaSharp.Models.Exceptions;
 
 public class BooksController : Controller
 {
     private readonly BibliotecaContext _context;
+    private readonly DocumentIndex _index;
     private readonly ILogger<BooksController> _logger;
 
     public BooksController(
         BibliotecaContext context,
+        DocumentIndex index,
         ILogger<BooksController> logger)
     {
         _context = context;
+        _index = index;
         _logger = logger;
     }
 
@@ -179,6 +184,7 @@ public class BooksController : Controller
         {
             _context.Add(book);
             await _context.SaveChangesAsync();
+            await RefreshBookIndexAsync(book.ID);
 
             return RedirectToAction(nameof(Index));
         }
@@ -229,6 +235,7 @@ public class BooksController : Controller
             ID = book.ID,
             Title = book.Title,
             Price = book.Price,
+            Description = book.Description,
             AuthorID = book.AuthorID,
             GenreID = book.GenreID
         };
@@ -260,10 +267,12 @@ public class BooksController : Controller
 
         book.Title = vm.Title;
         book.Price = vm.Price;
+        book.Description = vm.Description;
         book.AuthorID = vm.AuthorID;
         book.GenreID = vm.GenreID;
 
         await _context.SaveChangesAsync();
+        await RefreshBookIndexAsync(book.ID);
 
         return RedirectToAction(nameof(Index));
     }
@@ -296,8 +305,23 @@ public class BooksController : Controller
         }
 
         await _context.SaveChangesAsync();
+        if (id.HasValue)
+            await _index.RemoveBookAsync(id.Value);
 
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task RefreshBookIndexAsync(int bookId)
+    {
+        try
+        {
+            await _index.IndexBookAsync(_context, bookId);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OllamaException or TaskCanceledException)
+        {
+            _logger.LogWarning(ex, "Cartea {BookId} a fost salvată, dar indexul nu s-a actualizat.", bookId);
+            TempData["IndexWarning"] = "Cartea a fost salvată. Căutarea după sens se va actualiza la o salvare reușită sau la repornirea Bibliotecii cu Ollama disponibil.";
+        }
     }
 
     private bool BookExists(int? id)

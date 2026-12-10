@@ -15,6 +15,7 @@ public sealed class DocumentIndex
     private readonly VectorStoreCollection<string, DocumentChunk> _collection;
     private readonly ILogger<DocumentIndex> _log;
     private readonly string _chunkMode;
+    private readonly SemaphoreSlim _bookWrites = new(1, 1);
     private bool _ready;
 
     public DocumentIndex(
@@ -46,35 +47,64 @@ public sealed class DocumentIndex
             });
         }
 
-        // Câte un fragment pentru fiecare carte cu descriere.
-        var books = await db.Book.AsNoTracking()
+        var books = await BooksWithDetails(db)
             .Where(b => !string.IsNullOrWhiteSpace(b.Description))
-            .Select(b => new
-            {
-                b.ID, b.Title, b.Description,
-                Author = b.Author == null ? "" : b.Author.FirstName + " " + b.Author.LastName,
-                Genre = b.Genre == null ? "" : b.Genre.Name
-            })
             .ToListAsync(ct);
-
-        foreach (var b in books)
-        {
-            var text = $"{b.Title}, de {b.Author} ({b.Genre}). {b.Description}";
-            chunks.Add(new DocumentChunk
-            {
-                Id = $"carte-{b.ID}",
-                Source = "carte",
-                Title = $"{b.Title} (ID {b.ID})",
-                BookId = b.ID,
-                Text = text,
-                Embedding = text
-            });
-        }
+        chunks.AddRange(books.Select(CreateBookChunk));
 
         await _collection.UpsertAsync(chunks, ct);
         _ready = true;
         _log.LogInformation("RAG: {Parts} fragmente din regulament ({Mode}) + {Books} cărți indexate.",
             parts.Count, _chunkMode, books.Count);
+    }
+
+    public async Task IndexBookAsync(BibliotecaContext db, int bookId, CancellationToken ct = default)
+    {
+        await _bookWrites.WaitAsync(ct);
+        try
+        {
+            var book = await BooksWithDetails(db).FirstOrDefaultAsync(b => b.ID == bookId, ct);
+            if (book is null || string.IsNullOrWhiteSpace(book.Description))
+                await _collection.DeleteAsync(BookKey(bookId), ct);
+            else
+                await _collection.UpsertAsync(CreateBookChunk(book), ct);
+        }
+        finally
+        {
+            _bookWrites.Release();
+        }
+    }
+
+    public async Task RemoveBookAsync(int bookId, CancellationToken ct = default)
+    {
+        await _bookWrites.WaitAsync(ct);
+        try
+        {
+            await _collection.DeleteAsync(BookKey(bookId), ct);
+        }
+        finally
+        {
+            _bookWrites.Release();
+        }
+    }
+
+    private static IQueryable<Book> BooksWithDetails(BibliotecaContext db) =>
+        db.Book.AsNoTracking().Include(b => b.Author).Include(b => b.Genre);
+
+    private static string BookKey(int bookId) => $"carte-{bookId}";
+
+    private static DocumentChunk CreateBookChunk(Book book)
+    {
+        var text = $"{book.Title}, de {book.Author?.FullName} ({book.Genre?.Name}). {book.Description}";
+        return new DocumentChunk
+        {
+            Id = BookKey(book.ID),
+            Source = "carte",
+            Title = $"{book.Title} (ID {book.ID})",
+            BookId = book.ID,
+            Text = text,
+            Embedding = text
+        };
     }
 
     public async Task<List<DocumentHit>> SearchAsync(string query, int top, string? source, CancellationToken ct = default)

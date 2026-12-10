@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Biblioteca.Models;
+using Biblioteca.Rag;
 using System.ComponentModel.DataAnnotations;
 
 namespace Biblioteca.Api;
@@ -71,12 +72,13 @@ public static class LibraryApi
         });
 
         // Șterge o carte
-        books.MapDelete("/{id:int}", async (int id, BibliotecaContext db) =>
+        books.MapDelete("/{id:int}", async (int id, BibliotecaContext db, DocumentIndex index) =>
         {
             var book = await db.Book.FindAsync(id);
             if (book is null) return Results.NotFound();
             db.Book.Remove(book);
             await db.SaveChangesAsync();
+            await index.RemoveBookAsync(id);
             return Results.NoContent();
         });
     }
