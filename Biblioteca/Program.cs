@@ -74,6 +74,10 @@ builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(_ =
     new OllamaApiClient(new Uri("http://localhost:11434"), embeddingModel));
 builder.Services.AddSingleton<DocumentIndex>();
 
+// Laboratorul 9 - Clientul paginii Întreabă regulamentul
+builder.Services.AddKeyedSingleton<IChatClient>("ollama", (_, _) =>
+    new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2"));
+
 var app = builder.Build();
 
 app.MapMcp("/mcp");

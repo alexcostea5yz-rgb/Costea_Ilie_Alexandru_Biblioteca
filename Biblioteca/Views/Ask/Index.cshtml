@@ -1,0 +1,60 @@
+@model AskViewModel
+
+@{
+    ViewData["Title"] = "Întreabă regulamentul";
+}
+
+<h1>Întreabă regulamentul</h1>
+
+<form asp-action="Index" method="post" class="mb-4">
+    <div class="mb-3">
+        <label asp-for="Question" class="form-label"></label>
+        <textarea asp-for="Question" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Question" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary" type="submit">Întreabă</button>
+</form>
+
+@if (Model.Answer is not null)
+{
+    <section aria-labelledby="answer-heading" class="mb-4">
+        <h2 id="answer-heading" class="h4">Răspuns</h2>
+        <p id="ask-answer" class="text-break" style="white-space: pre-wrap">@Model.Answer</p>
+        <p class="text-muted">Timp de răspuns <span id="ask-ms">@Model.Milliseconds</span> ms</p>
+    </section>
+}
+
+@if (Model.Sources.Count > 0)
+{
+    <section aria-labelledby="sources-heading">
+        <h2 id="sources-heading" class="h4">Surse din regulament</h2>
+        <div class="table-responsive">
+            <table id="ask-sources" class="table table-striped align-top">
+                <thead>
+                    <tr>
+                        <th scope="col">Referință</th>
+                        <th scope="col">Secțiune</th>
+                        <th scope="col" class="text-end">Scor</th>
+                        <th scope="col">Fragment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Sources.Count; i++)
+                    {
+                        var source = Model.Sources[i];
+                        <tr>
+                            <th scope="row">@($"[{i + 1}]")</th>
+                            <td>@source.Title</td>
+                            <td class="text-end">@source.Score.ToString("F3")</td>
+                            <td>@source.Text</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
