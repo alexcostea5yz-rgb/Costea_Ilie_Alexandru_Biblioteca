@@ -19,6 +19,10 @@ public class DocumentChunk
     [VectorStoreData]
     public int? BookId { get; set; }
 
+    // Titlurile secțiunilor acoperite, folosite la verificarea relevanței.
+    [VectorStoreData]
+    public string[] Sections { get; set; } = [];
+
     [VectorStoreData]
     public string Text { get; set; } = "";               // textul fragmentului (îl păstrăm pentru răspuns)
 

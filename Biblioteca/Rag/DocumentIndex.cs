@@ -16,7 +16,7 @@ public sealed class DocumentIndex
     private readonly ILogger<DocumentIndex> _log;
     private readonly string _chunkMode;
     private readonly SemaphoreSlim _bookWrites = new(1, 1);
-    private bool _ready;
+    public RegulationIndexInfo? RegulationInfo { get; private set; }
 
     public DocumentIndex(
         IEmbeddingGenerator<string, Embedding<float>> embeddings,
@@ -25,38 +25,46 @@ public sealed class DocumentIndex
     {
         _log = log;
         _chunkMode = configuration["Rag:ChunkMode"] ?? ChunkMode;
-        var store = new InMemoryVectorStore(new() { EmbeddingGenerator = embeddings });
-        _collection = store.GetCollection<string, DocumentChunk>("biblioteca");
+        _collection = CreateCollection(embeddings);
     }
 
     public async Task BuildAsync(BibliotecaContext db, string regulamentPath, CancellationToken ct = default)
     {
         await _collection.EnsureCollectionExistsAsync(ct);
 
-        var parts = Chunker.Split(await File.ReadAllTextAsync(regulamentPath, ct), _chunkMode);
-        var chunks = new List<DocumentChunk>();
-        for (int i = 0; i < parts.Count; i++)
-        {
-            chunks.Add(new DocumentChunk
-            {
-                Id = $"regulament-{i + 1:00}",
-                Source = "regulament",
-                Title = parts[i].Title,
-                Text = parts[i].Text,
-                Embedding = parts[i].Text
-            });
-        }
+        var regulation = CreateRegulationChunks(await File.ReadAllTextAsync(regulamentPath, ct), _chunkMode);
 
         var books = await BooksWithDetails(db)
             .Where(b => !string.IsNullOrWhiteSpace(b.Description))
             .ToListAsync(ct);
-        chunks.AddRange(books.Select(CreateBookChunk));
-
-        await _collection.UpsertAsync(chunks, ct);
-        _ready = true;
+        await _collection.UpsertAsync(regulation.Concat(books.Select(CreateBookChunk)), ct);
+        RegulationInfo = DescribeRegulation(_chunkMode, regulation);
         _log.LogInformation("RAG: {Parts} fragmente din regulament ({Mode}) + {Books} cărți indexate.",
-            parts.Count, _chunkMode, books.Count);
+            RegulationInfo.FragmentCount, RegulationInfo.Mode, books.Count);
     }
+
+    internal static VectorStoreCollection<string, DocumentChunk> CreateCollection(
+        IEmbeddingGenerator<string, Embedding<float>> embeddings)
+    {
+        var store = new InMemoryVectorStore(new() { EmbeddingGenerator = embeddings });
+        return store.GetCollection<string, DocumentChunk>("biblioteca");
+    }
+
+    internal static List<DocumentChunk> CreateRegulationChunks(string markdown, string mode)
+    {
+        return Chunker.Split(markdown, mode).Select((part, i) => new DocumentChunk
+        {
+            Id = $"regulament-{i + 1:00}",
+            Source = "regulament",
+            Title = part.Title,
+            Sections = part.Sections,
+            Text = part.Text,
+            Embedding = part.Text
+        }).ToList();
+    }
+
+    internal static RegulationIndexInfo DescribeRegulation(string mode, List<DocumentChunk> fragments) =>
+        new(mode, fragments.Count, fragments.Count == 0 ? 0 : fragments.Average(fragment => fragment.Text.Length));
 
     public async Task IndexBookAsync(BibliotecaContext db, int bookId, CancellationToken ct = default)
     {
@@ -109,19 +117,33 @@ public sealed class DocumentIndex
 
     public async Task<List<DocumentHit>> SearchAsync(string query, int top, string? source, CancellationToken ct = default)
     {
-        if (!_ready)
+        if (RegulationInfo is null)
             throw new McpException("Indexul de documente nu este disponibil. Verifică Ollama și repornește Biblioteca.");
         if (query.Length == 0)
             return [];
 
+        var matches = await SearchCollectionAsync(_collection, query, top, source, ct);
+        return matches.Select(hit => new DocumentHit(
+            hit.Chunk.Source, hit.Chunk.Title, hit.Chunk.Text, hit.Score, hit.Chunk.BookId)).ToList();
+    }
+
+    // Aceeași căutare este folosită de aplicație și de experiment.
+    internal static async Task<List<(DocumentChunk Chunk, double Score)>> SearchCollectionAsync(
+        VectorStoreCollection<string, DocumentChunk> collection,
+        string query,
+        int top,
+        string? source,
+        CancellationToken ct)
+    {
         var options = source is null
             ? null
             : new VectorSearchOptions<DocumentChunk> { Filter = c => c.Source == source };
 
-        var hits = new List<DocumentHit>();
-        await foreach (var r in _collection.SearchAsync(query, top, options, ct))
-            hits.Add(new DocumentHit(r.Record.Source, r.Record.Title, r.Record.Text,
-                                     Math.Round(r.Score ?? 0, 3), r.Record.BookId));
+        var hits = new List<(DocumentChunk Chunk, double Score)>();
+        await foreach (var result in collection.SearchAsync(query, top, options, ct))
+            hits.Add((result.Record, Math.Round(result.Score ?? 0, 3)));
         return hits;
     }
 }
+
+public record RegulationIndexInfo(string Mode, int FragmentCount, double AverageLength);

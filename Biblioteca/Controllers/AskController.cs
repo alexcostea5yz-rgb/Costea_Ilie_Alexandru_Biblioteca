@@ -14,7 +14,7 @@ public class AskController(
     ILogger<AskController> logger) : Controller
 {
     private const string NoAnswer = "Regulamentul nu precizează.";
-    private const double MinScore = 0.40;
+    internal const double MinScore = 0.40;
 
     [HttpGet]
     public IActionResult Index() => View(new AskViewModel());

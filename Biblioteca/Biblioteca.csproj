@@ -39,6 +39,7 @@
 
 	<ItemGroup>
 		<None Update="Docs/regulament.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<Content Update="Docs/eval_regulament.json" CopyToOutputDirectory="PreserveNewest" />
 		<None Update="MLModels\GenreClassifier.zip">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>

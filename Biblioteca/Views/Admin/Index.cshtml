@@ -1,4 +1,6 @@
-﻿@{
+﻿@model Biblioteca.Rag.RegulationIndexInfo
+
+@{
     ViewData["Title"] = "Administrare";
 }
 
@@ -8,6 +10,25 @@
 {
     <div class="alert alert-info">@msg</div>
 }
+
+<section class="mb-4" aria-labelledby="index-heading">
+    <h2 id="index-heading" class="h4">Indexul regulamentului</h2>
+    @if (Model is null)
+    {
+        <p>Indexul regulamentului este indisponibil.</p>
+    }
+    else
+    {
+        <dl class="row mb-0">
+            <dt class="col-sm-5">Strategia folosită</dt>
+            <dd class="col-sm-7" id="index-mode">@Model.Mode</dd>
+            <dt class="col-sm-5">Fragmente din regulament</dt>
+            <dd class="col-sm-7" id="index-fragments">@Model.FragmentCount</dd>
+            <dt class="col-sm-5">Lungimea medie a unui fragment</dt>
+            <dd class="col-sm-7" id="index-average">@Model.AverageLength.ToString("F1") caractere</dd>
+        </dl>
+    }
+</section>
 
 <p>
     Evaluări în baza de date:

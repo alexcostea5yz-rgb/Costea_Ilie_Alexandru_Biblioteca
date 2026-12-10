@@ -8,7 +8,7 @@ namespace Biblioteca.Rag;
 
 public static class Chunker
 {
-    public static List<(string Title, string Text)> Split(string markdown, string mode)
+    public static List<RegulationFragment> Split(string markdown, string mode)
     {
         var sections = new List<(string Title, string Text)>();
         string? title = null;
@@ -32,16 +32,25 @@ public static class Chunker
 
         return mode switch
         {
-            "document" => [("Regulamentul Bibliotecii (tot documentul)",
-                            string.Join("\n", sections.Select(s => $"{s.Title}. {s.Text}")))],
+            // Fragmentul integral acoperă toate secțiunile din care este compus.
+            "document" => sections.Count == 0 ? [] : [new(
+                "Regulamentul Bibliotecii (tot documentul)",
+                string.Join("\n", sections.Select(s => $"{s.Title}. {s.Text}")),
+                sections.Select(s => s.Title).ToArray())],
 
             "propozitii" => sections
                 .SelectMany(s => s.Text
                     .Split(". ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .Select((p, i) => ($"{s.Title} ({i + 1})", $"{s.Title}: {p.TrimEnd('.')}.")))
+                    .Select((p, i) => new RegulationFragment(
+                        $"{s.Title} ({i + 1})", $"{s.Title}: {p.TrimEnd('.')}.", [s.Title])))
                 .ToList(),
 
-            _ => sections.Select(s => (s.Title, $"{s.Title}. {s.Text}")).ToList()
+            "sectiuni" => sections.Select(s => new RegulationFragment(
+                s.Title, $"{s.Title}. {s.Text}", [s.Title])).ToList(),
+
+            _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Folosiți sectiuni, propozitii sau document.")
         };
     }
 }
+
+public record RegulationFragment(string Title, string Text, string[] Sections);

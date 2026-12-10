@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Biblioteca.Models;
 using Biblioteca.Data;
 using Biblioteca.Api;
+using Biblioteca.Controllers;
 using Scalar.AspNetCore;
 using Microsoft.Extensions.AI;
 using OllamaSharp;
@@ -79,6 +80,18 @@ builder.Services.AddKeyedSingleton<IChatClient>("ollama", (_, _) =>
     new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2"));
 
 var app = builder.Build();
+
+var docsPath = Path.Combine(app.Environment.ContentRootPath, "Docs");
+var regulationPath = Path.Combine(docsPath, "regulament.md");
+if (app.Configuration.GetValue<bool>("Rag:EvaluateChunking"))
+{
+    Console.OutputEncoding = System.Text.Encoding.UTF8;
+    System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+    var embeddings = app.Services.GetRequiredService<IEmbeddingGenerator<string, Embedding<float>>>();
+    await ChunkingExperiment.RunAsync(embeddings, embeddingModel, regulationPath,
+        Path.Combine(docsPath, "eval_regulament.json"), AskController.MinScore);
+    return;
+}
 
 app.MapMcp("/mcp");
 
@@ -162,7 +175,6 @@ using (var scope = app.Services.CreateScope())
     LibrarySeed.Seed(db);
 
     var index = app.Services.GetRequiredService<DocumentIndex>();
-    var regulationPath = Path.Combine(app.Environment.ContentRootPath, "Docs", "regulament.md");
     try
     {
         await index.BuildAsync(db, regulationPath);

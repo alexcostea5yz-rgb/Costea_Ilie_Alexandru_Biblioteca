@@ -1,18 +1,20 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Biblioteca.Models;
+using Biblioteca.Rag;
 using Biblioteca.Services;
 
 namespace Biblioteca.Controllers;
 
 public class AdminController(
     BibliotecaContext db,
-    RecommenderTrainer trainer) : Controller
+    RecommenderTrainer trainer,
+    DocumentIndex index) : Controller
 {
     public async Task<IActionResult> Index()
     {
         ViewBag.Ratings = await db.Rating.CountAsync();
-        return View();
+        return View(index.RegulationInfo);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
