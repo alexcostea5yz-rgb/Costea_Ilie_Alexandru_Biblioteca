@@ -14,6 +14,7 @@ public class AskController(
     ILogger<AskController> logger) : Controller
 {
     private const string NoAnswer = "Regulamentul nu precizează.";
+    private const double MinScore = 0.40;
 
     [HttpGet]
     public IActionResult Index() => View(new AskViewModel());
@@ -29,7 +30,14 @@ public class AskController(
         try
         {
             var question = vm.Question.Trim();
-            vm.Sources = await index.SearchAsync(question, top: 3, source: "regulament", ct);
+            var matches = await index.SearchAsync(question, top: 3, source: "regulament", ct);
+            vm.Sources = matches.Where(source => source.Score >= MinScore).ToList();
+            if (vm.Sources.Count == 0)
+            {
+                vm.Answer = "Regulamentul nu precizează. Întrebați personalul bibliotecii.";
+                return View(vm);
+            }
+
             var passages = string.Join("\n\n",
                 vm.Sources.Select((source, i) => $"[{i + 1}] {source.Title}\n{source.Text}"));
 
