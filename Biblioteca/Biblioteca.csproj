@@ -4,7 +4,8 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
-	</PropertyGroup>
+	  <UserSecretsId>8a9f06eb-a019-4df7-9d36-49ea514eb592</UserSecretsId>
+  </PropertyGroup>
 
 	<ItemGroup>
 		<None Remove="MLModels\BookRecommender.zip" />
@@ -47,8 +48,7 @@
 
 	<!-- Laboratorul 6 - Contractul gRPC -->
 	<ItemGroup>
-		<Protobuf Include="Protos\recommender.proto"
-				  GrpcServices="Server" />
+		<Protobuf Include="Protos\recommender.proto" GrpcServices="Server" />
 	</ItemGroup>
 
 </Project>
